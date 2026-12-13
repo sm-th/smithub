@@ -11,15 +11,16 @@
 
   outputs = { self, nixpkgs, nixos-lima }:
     let
+      lib = nixpkgs.lib;
       systems = [ "aarch64-linux" "x86_64-linux" "aarch64-darwin" "x86_64-darwin" ];
-      forAll = f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
-      lima = system: nixpkgs.lib.nixosSystem {
+      forAll = f: lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
+      lima = system: lib.nixosSystem {
         inherit system;
         modules = [
           nixos-lima.nixosModules.lima
           self.nixosModules.lima-vm
           self.nixosModules.default
-          ./nix/example.nix
+          ./templates/vm/vm.nix
         ];
       };
     in
@@ -27,7 +28,7 @@
       packages = forAll (pkgs: {
         default = self.packages.${pkgs.stdenv.hostPlatform.system}.smithub;
         smithub = pkgs.callPackage ./nix/package.nix { };
-      } // nixpkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+      } // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
         aw-server-rust = pkgs.callPackage ./nix/aw-server-rust.nix { };
       });
 
@@ -36,7 +37,27 @@
       # The base system of a NixOS guest in a Lima VM (use together with nixos-lima's module).
       nixosModules.lima-vm = ./nix/lima-vm.nix;
 
-      # A complete example VM; copy nix/example.nix into your own flake to configure yours.
+      # `nix flake init -t github:sm-th/smithub#vm`: your own VM configuration, kept wherever you like.
+      templates.vm = {
+        path = ./templates/vm;
+        description = "A smithub VM in Lima: your configuration, with `nix run .#up` and `nix run .#push`";
+      };
+
+      # Apps for a VM configuration flake: `up` creates or updates the Lima VM from it, `push`
+      # makes this machine push its ActivityWatch data into the VM every minute (`-- --remove` stops).
+      lib.vmApps = { config, instance ? "smithub", configuration ? "vm" }: forAll (pkgs:
+        let
+          app = name: text: {
+            type = "app";
+            program = lib.getExe (pkgs.writeShellApplication { inherit name text; });
+          };
+        in
+        {
+          up = app "smithub-vm-up" ''exec sh ${self}/scripts/vm-up.sh ${instance} ${config} ${configuration}'';
+          push = app "smithub-push" ''exec sh ${self}/scripts/install-push.sh "''${1:-${instance}}"'';
+        });
+
+      # The template's configuration as it is, built in CI-style checks.
       nixosConfigurations.example-aarch64 = lima "aarch64-linux";
       nixosConfigurations.example-x86_64 = lima "x86_64-linux";
     };

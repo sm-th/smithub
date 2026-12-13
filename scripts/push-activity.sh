@@ -9,7 +9,7 @@
 set -eu
 
 instance=${1:?usage: push-activity.sh <instance>}
-aw_sync=${AW_SYNC:-/Applications/ActivityWatch.app/Contents/MacOS/aw-sync}
+aw_sync=${AW_SYNC:-/Applications/ActivityWatch.app/Contents/Resources/aw-sync}
 sync_dir=${AW_SYNC_DIR:-$HOME/ActivityWatchSync}
 data_dir=${SMITHUB_DATA_DIR:-/var/lib/smithub}
 

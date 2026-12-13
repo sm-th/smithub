@@ -12,12 +12,14 @@ Pieces in this repository:
 
 | Path | What it is |
 | --- | --- |
+| `templates/vm` (`templates.vm`) | your VM configuration, to create with `nix flake init` and keep wherever you like |
 | `lima/smithub.yaml` | Lima template: NixOS image from [nixos-lima](https://github.com/nixos-lima/nixos-lima), no shared folders |
 | `nix/module.nix` (`nixosModules.default`) | `services.smithub`: the replica, `aw-sync` and `smithub sessions --finished` on a timer |
 | `nix/lima-vm.nix` (`nixosModules.lima-vm`) | the base system of a NixOS guest in Lima |
-| `nix/example.nix` | an example VM configuration to copy |
-| `scripts/vm-up.sh` | create the VM and apply your configuration, in one command |
-| `scripts/push-activity.sh`, `scripts/install-push.sh` | push the Mac's data every minute with launchd |
+| `scripts/vm-up.sh` (`nix run .#up`) | create the VM and apply your configuration |
+| `scripts/push-activity.sh`, `scripts/install-push.sh` (`nix run .#push`) | push the Mac's data every minute with launchd |
+
+You need Nix and Lima on the Mac; no checkout of this repository.
 
 ## 1. ActivityWatch on aw-server-rust
 
@@ -28,45 +30,26 @@ your existing data on its first start. Back up the old database first.
 
 ## 2. Your configuration
 
-Make a directory with two files. `flake.nix`:
-
-```nix
-{
-  inputs = {
-    smithub.url = "github:sm-th/smithub";
-    nixpkgs.follows = "smithub/nixpkgs";
-    nixos-lima.follows = "smithub/nixos-lima";
-  };
-  outputs = { smithub, nixpkgs, nixos-lima, ... }: {
-    nixosConfigurations.vm = nixpkgs.lib.nixosSystem {
-      system = "aarch64-linux"; # x86_64-linux on an Intel Mac
-      modules = [
-        nixos-lima.nixosModules.lima
-        smithub.nixosModules.lima-vm
-        smithub.nixosModules.default
-        ./vm.nix
-      ];
-    };
-  };
-}
+```sh
+mkdir ~/smithub-vm && cd ~/smithub-vm
+nix flake init -t github:sm-th/smithub#vm
 ```
 
-and `vm.nix`, a copy of [`nix/example.nix`](../nix/example.nix) with your buckets, language, model
-and `on_session`. See the [configuration keys](../README.md#configure). This directory is yours:
-keep it private if it says more about your setup than you want to share.
+This writes `flake.nix` and `vm.nix`. Edit `vm.nix`: your buckets, language, model and
+`on_session` (see the [configuration keys](../README.md#configure)). The directory is yours and
+does not need to be a Git repository; keep it private if it says more about your setup than you want
+to share.
 
 ## 3. Create the VM
 
-From a checkout of this repository:
-
 ```sh
-scripts/vm-up.sh smithub ~/my-smithub-vm vm
+nix run .#up
 ```
 
 It starts a Lima instance named `smithub` from `lima/smithub.yaml`, copies your directory into it
 and applies it with `nixos-rebuild switch`. The first run downloads the image and builds
-aw-server-rust 0.14 inside the VM, which takes a while. Run the same command after changing your
-configuration.
+aw-server-rust 0.14 inside the VM, which takes a while. Run it again after changing `vm.nix`; to
+take a newer smithub, run `nix flake update` first.
 
 Put the model API key where `llm.api_key_file` points, readable only by the VM's user:
 
@@ -78,17 +61,17 @@ Paste the key, press Enter and Ctrl-D.
 
 ## 4. Push from the Mac
 
-Check where your ActivityWatch keeps `aw-sync` (set `AW_SYNC` if it is not the default path of the
-script), then install the push:
-
 ```sh
-ls /Applications/ActivityWatch.app/Contents/MacOS/aw-sync
-scripts/install-push.sh smithub
+nix run .#push
 ```
 
 Every minute `aw-sync sync` writes the Mac's buckets to `~/ActivityWatchSync` and `rsync` copies the
-folder into the VM. The log is `~/Library/Logs/smithub-push.log`; `scripts/install-push.sh --remove`
-stops it.
+folder into the VM. launchd runs a copy of the script from `~/Library/Application Support/smithub`;
+the log is `~/Library/Logs/smithub-push.log`; `nix run .#push -- --remove` stops it.
+
+The classic ActivityWatch 0.14 app for macOS ships `aw-sync` in `Contents/Resources` (a link to
+`Contents/Frameworks/aw-sync`), which is where the script looks. If yours is elsewhere, run
+`AW_SYNC=/path/to/aw-sync nix run .#push`.
 
 ## 5. Check
 
