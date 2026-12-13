@@ -43,18 +43,19 @@
         description = "A smithub VM in Lima: your configuration, with `nix run .#up` and `nix run .#push`";
       };
 
-      # Apps for a VM configuration flake: `up` creates or updates the Lima VM from it, `push`
-      # makes this machine push its ActivityWatch data into the VM every minute (`-- --remove` stops).
+      # Apps for a VM configuration flake: `up` creates or updates the Lima VM from it, with Lima
+      # from nixpkgs so it does not depend on what is on PATH; `push` makes this machine push its
+      # ActivityWatch data into the VM every minute (`-- --remove` stops).
       lib.vmApps = { config, instance ? "smithub", configuration ? "vm" }: forAll (pkgs:
         let
-          app = name: text: {
+          app = name: runtimeInputs: text: {
             type = "app";
-            program = lib.getExe (pkgs.writeShellApplication { inherit name text; });
+            program = lib.getExe (pkgs.writeShellApplication { inherit name runtimeInputs text; });
           };
         in
         {
-          up = app "smithub-vm-up" ''exec sh ${self}/scripts/vm-up.sh ${instance} ${config} ${configuration}'';
-          push = app "smithub-push" ''exec sh ${self}/scripts/install-push.sh "''${1:-${instance}}"'';
+          up = app "smithub-vm-up" [ pkgs.lima ] ''exec sh ${self}/scripts/vm-up.sh ${instance} ${config} ${configuration}'';
+          push = app "smithub-push" [ ] ''exec sh ${self}/scripts/install-push.sh "''${1:-${instance}}"'';
         });
 
       # The template's configuration as it is, built in CI-style checks.
