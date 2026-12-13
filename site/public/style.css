@@ -152,11 +152,11 @@ h1, .section h2 {
   font-family: Fraunces, Georgia, serif;
   font-weight: 550;
   line-height: 1.02;
-  letter-spacing: -.057em;
+  letter-spacing: -.035em;
 }
-h1 { margin: 20px 0 23px -0.045em; font-size: min(6.6vw, 88px); }
-h1 em { color: var(--green); font-weight: 500; letter-spacing: -.06em; }
-.lead { max-width: 495px; font-size: clamp(18px, 1.5vw, 20px); line-height: 1.55; letter-spacing: -.012em; }
+h1 { margin: 20px 0 23px -0.045em; font-size: min(6.6vw, 88px); word-spacing: .025em; }
+h1 em { color: var(--green); font-weight: 500; }
+.lead { max-width: 495px; font-size: clamp(18px, 1.5vw, 20px); line-height: 1.55; letter-spacing: -.012em; text-wrap: balance; }
 .actions { flex-wrap: wrap; gap: 14px; margin-top: 32px; }
 .scene { width: 100%; height: auto; }
 
@@ -286,7 +286,7 @@ dd { color: var(--text); }
 
 /* Guide */
 .section { margin-block: var(--section-gap); }
-.section h2 { font-size: clamp(42px, 4.2vw, 58px); letter-spacing: -.047em; line-height: 1.07; }
+.section h2 { font-size: clamp(42px, 4.2vw, 58px); line-height: 1.07; }
 .steps, .split { display: grid; gap: 6%; }
 .steps { grid-template-columns: repeat(3, 1fr); margin-top: 42px; }
 .pixel { width: 58px; height: 58px; display: block; margin-bottom: 22px; }
@@ -382,7 +382,7 @@ footer .brand { color: var(--ink); font-size: 24px; margin-right: auto; }
   .hero .eyebrow, .actions { justify-content: center; }
   .eyebrow { font-size: 12px; gap: 8px; }
   h1 { font-size: min(13.35vw, 76px); margin: 16px 0 18px; }
-  .lead { margin-inline: auto; text-wrap: balance; }
+  .lead { margin-inline: auto; }
   .scene { width: min(96%, 410px); }
   .button:not(.github) { min-height: 48px; }
   .report { --inset: 20px; padding: 20px var(--inset) 8px; border-radius: 15px; }
@@ -433,6 +433,9 @@ footer .brand { color: var(--ink); font-size: 24px; margin-right: auto; }
 }
 
 @media (max-width: 365px) {
+  .bar { column-gap: 4px; }
+  .brand { font-size: 22px; gap: 6px; }
+  .bar-actions { gap: 0; }
   .button:not(.github) { font-size: 13px; padding-inline: 11px; gap: 6px; }
   .button.github { padding-inline: 8px; }
   .switch button { font-size: 12px; }
