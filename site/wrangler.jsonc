@@ -1,0 +1,12 @@
+{
+  // The smithub.xyz site: static files only, served by Cloudflare Workers static assets.
+  // Deployed by Workers Builds from this repository, with `site` as the root directory.
+  "name": "smithub",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "404-page"
+  },
+  "routes": [{ "pattern": "smithub.xyz", "custom_domain": true }],
+  "workers_dev": false
+}

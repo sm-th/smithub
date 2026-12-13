@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>smithub: an audit of what you did in each work session</title>
+  <meta name="description" content="smithub turns your ActivityWatch data into an audit of each work session: what you shipped, what you left in progress, what you dropped, and the facts behind each.">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <p class="name">smithub</p>
+    <h1>An audit of what you did in each work session</h1>
+    <p class="lead">smithub reads your <a href="https://activitywatch.net">ActivityWatch</a> data and lists what came out of every session:
+      things shipped, actions done, work left in progress, things dropped, questions explored. Each item has the facts behind it,
+      so you can check what you did, pick up what you left open, and write about it.</p>
+    <p class="meta">Open source · Apache-2.0 · Python 3.9+, standard library only</p>
+  </header>
+
+  <main>
+    <section>
+      <h2>What you get</h2>
+      <p>After each session, a list like this. It shows unfinished work next to finished work, so nothing you started gets lost.</p>
+
+      <article class="item">
+        <p class="title"><span class="status shipped">shipped</span> Export tool / Release v0.4.0</p>
+        <p class="where">GitHub release page</p>
+        <p>Release with the new <code>--since</code> flag and a smaller binary.</p>
+        <p class="state">Published; the release workflow passed on the second run.</p>
+        <h3>Problems</h3>
+        <ul><li>The first run failed: the signing step ran before the version bump.</li></ul>
+        <h3>Decisions</h3>
+        <ul><li>Dropped the Windows build for this release: no downloads in three months. The person's call.</li></ul>
+        <h3>Open</h3>
+        <ul><li>The Homebrew formula still points at v0.3.2.</li></ul>
+      </article>
+
+      <article class="item">
+        <p class="title"><span class="status progress">in progress</span> Website / Move the blog to the new domain</p>
+        <p class="where">Pull request #12</p>
+        <p>An agent changed the base URL and added redirects from the old domain.</p>
+        <p class="state">Open pull request; waiting for the DNS change.</p>
+        <h3>Tried</h3>
+        <ul><li>Redirects in the page template → did not work: search engines need a 301 from the server.</li></ul>
+        <h3>Open</h3>
+        <ul><li>Point the DNS records at the new host, then merge.</li></ul>
+      </article>
+
+      <p class="note">Statuses: <span class="status shipped">shipped</span> <span class="status done">done</span>
+        <span class="status progress">in progress</span> <span class="status dropped">dropped</span>
+        <span class="status explored">explored</span>. Each item points to the tasks it came from, and every task has a full description
+        of the work, step by step, with times.</p>
+    </section>
+
+    <section>
+      <h2>How it works</h2>
+      <ol>
+        <li><strong>Atoms.</strong> One continuous focus on one window, tab or place inside an app, while you were present.</li>
+        <li><strong>Sessions.</strong> Presence without a break longer than 15 minutes (configurable).</li>
+        <li><strong>Tasks.</strong> A model groups the session's atoms into tasks and projects, from window titles, pages and what you dictated.</li>
+        <li><strong>Descriptions.</strong> For each task, a model writes what was done from everything recorded: your words verbatim and the screen text.</li>
+        <li><strong>Audit.</strong> For each project, a model lists everything that came out of the session, with a status and the facts.</li>
+      </ol>
+      <p>Run it on an export, on a day, or on a timer: <code>smithub sessions --finished</code> processes each session once it is over
+        and can hand the digest to any command, for example one that mails it to you.</p>
+    </section>
+
+    <section>
+      <h2>What it reads</h2>
+      <table>
+        <thead><tr><th>Source</th><th>Required</th><th>Gives</th></tr></thead>
+        <tbody>
+          <tr><td>Window watcher</td><td>yes</td><td>app, title and page of the focused window</td></tr>
+          <tr><td>AFK watcher</td><td>yes</td><td>when you were at the keyboard</td></tr>
+          <tr><td>Dictation</td><td>no</td><td>your own words: decisions and requirements</td></tr>
+          <tr><td>Screen text (OCR)</td><td>no</td><td>what was on screen, stitched into one document per window region</td></tr>
+          <tr><td>Calls and other presence</td><td>no</td><td>time you were there without typing</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Privacy</h2>
+      <p>Everything stays on your machine except the model calls. Before anything is sent,
+        <a href="https://github.com/gitleaks/gitleaks">gitleaks</a> scans titles, pages, dictations and screen text, and every secret it finds
+        is cut out; URLs lose their credentials, query and fragment. If the scan fails, smithub stops instead of sending unscanned text.
+        Use a model provider you trust with this data, or a local model behind any OpenAI-compatible server.</p>
+    </section>
+
+    <section>
+      <h2>Run it</h2>
+<pre><code>pip install .
+mkdir -p ~/.config/smithub &amp;&amp; cp config.example.json ~/.config/smithub/config.json
+smithub atoms --file export.json.gz      # what had your focus
+smithub sessions --file export.json.gz   # the audit of every session</code></pre>
+      <p>Configure the buckets you record, the language the model writes in, notes about your own tools, and the model:
+        the <code>omp</code> command line or any OpenAI-compatible API.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p><a href="https://github.com/sm-th/smithub">Source on GitHub</a> · by <a href="https://andysmith.ai">Andy Smith</a></p>
+  </footer>
+</body>
+</html>

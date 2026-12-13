@@ -1,0 +1,28 @@
+{
+  "sources": {
+    "window": "aw-watcher-window",
+    "afk": "aw-watcher-afk",
+    "presence": [],
+    "dictation": null,
+    "screen": null
+  },
+  "places": [],
+  "title_rewrites": [],
+  "system_apps": ["CoreServicesUIAgent", "loginwindow", "universalAccessAuthWarn", "Control Center"],
+  "window_managers": [],
+  "min_atom_seconds": 10,
+  "keep_atoms_with_dictation": true,
+  "session_break_minutes": 15,
+  "app_hints": [],
+  "output_language": "English",
+  "llm": {
+    "backend": "omp",
+    "group_model": "openai-codex/gpt-6.2-sol",
+    "describe_model": "openai-codex/gpt-6.2-sol",
+    "thinking": "medium",
+    "parallel_calls": 4
+  },
+  "secret_scan": true,
+  "gitleaks": "gitleaks",
+  "out_dir": "out"
+}

@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "smithub"
+version = "0.1.0"
+description = "An audit of what you did in each work session, from ActivityWatch data"
+readme = "README.md"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.9"
+dependencies = []
+
+[project.urls]
+Homepage = "https://smithub.xyz"
+Source = "https://github.com/sm-th/smithub"
+
+[project.scripts]
+smithub = "smithub.cli:main"
+
+[tool.setuptools]
+packages = ["smithub"]
