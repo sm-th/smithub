@@ -1,0 +1,6 @@
+out/
+config.json
+__pycache__/
+*.egg-info/
+.wrangler/
+node_modules/
