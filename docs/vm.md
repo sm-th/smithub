@@ -78,11 +78,12 @@ Paste the key, press Enter and Ctrl-D.
 
 ## 4. Push from the Mac
 
-Check where your ActivityWatch keeps `aw-sync` (set `AW_SYNC` if it is not the default path of the
-script), then install the push:
+The classic ActivityWatch 0.14 app for macOS ships `aw-sync` in `Contents/Resources` (a link to
+`Contents/Frameworks/aw-sync`), which is where the script looks; set `AW_SYNC` if yours is
+elsewhere. Then install the push:
 
 ```sh
-ls /Applications/ActivityWatch.app/Contents/MacOS/aw-sync
+ls -l /Applications/ActivityWatch.app/Contents/Resources/aw-sync
 scripts/install-push.sh smithub
 ```
 
