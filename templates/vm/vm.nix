@@ -1,4 +1,4 @@
-# An example smithub VM. Copy this file into your own flake and change what is marked.
+# Your smithub VM: change what is marked, then `nix run .#up`.
 { ... }:
 
 {
