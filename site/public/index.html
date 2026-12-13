@@ -3,103 +3,206 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>smithub: an audit of what you did in each work session</title>
-  <meta name="description" content="smithub turns your ActivityWatch data into an audit of each work session: what you shipped, what you left in progress, what you dropped, and the facts behind each.">
-  <link rel="stylesheet" href="/style.css">
+  <meta name="color-scheme" content="light dark">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>smithub — Your workday, remembered.</title>
+  <meta name="description" content="An open-source CLI that turns ActivityWatch data into a record of each work session. Review what shipped, what you tried and what’s still open in Markdown and JSONL.">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/fraunces-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js"></script>
+  <script type="module" src="report.js"></script>
 </head>
-<body>
-  <header>
-    <p class="name">smithub</p>
-    <h1>An audit of what you did in each work session</h1>
-    <p class="lead">smithub reads your <a href="https://activitywatch.net">ActivityWatch</a> data and lists what came out of every session:
-      things shipped, actions done, work left in progress, things dropped, questions explored. Each item has the facts behind it,
-      so you can check what you did, pick up what you left open, and write about it.</p>
-    <p class="meta">Open source · Apache-2.0 · Python 3.9+, standard library only</p>
+<body id="top">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap bar">
+      <a class="brand" href="#top"><img src="mark.svg" width="36" height="36" alt="">smithub</a>
+      <nav id="navigation" aria-label="Main">
+        <a href="#how">How it works</a>
+        <a href="#example">Example report</a>
+        <a href="#privacy">Privacy</a>
+        <a href="https://github.com/sm-th/smithub#readme">Docs <svg class="icon" aria-hidden="true"><use href="icons.svg#external"/></svg></a>
+      </nav>
+      <div class="bar-actions">
+        <button class="icon-button" id="theme" aria-label="Dark theme" aria-pressed="false" hidden>
+          <svg class="icon moon" aria-hidden="true"><use href="icons.svg#moon"/></svg>
+          <svg class="icon sun" aria-hidden="true"><use href="icons.svg#sun"/></svg>
+        </button>
+        <a class="button github" href="https://github.com/sm-th/smithub">
+          <svg class="icon" aria-hidden="true"><use href="icons.svg#github"/></svg>GitHub
+        </a>
+        <button class="icon-button" id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Navigation menu" hidden>
+          <svg class="icon" aria-hidden="true"><use href="icons.svg#menu"/></svg>
+        </button>
+      </div>
+    </div>
   </header>
 
-  <main>
-    <section>
-      <h2>What you get</h2>
-      <p>After each session, a list like this. It shows unfinished work next to finished work, so nothing you started gets lost.</p>
-
-      <article class="item">
-        <p class="title"><span class="status shipped">shipped</span> Export tool / Release v0.4.0</p>
-        <p class="where">GitHub release page</p>
-        <p>Release with the new <code>--since</code> flag and a smaller binary.</p>
-        <p class="state">Published; the release workflow passed on the second run.</p>
-        <h3>Problems</h3>
-        <ul><li>The first run failed: the signing step ran before the version bump.</li></ul>
-        <h3>Decisions</h3>
-        <ul><li>Dropped the Windows build for this release: no downloads in three months. The person's call.</li></ul>
-        <h3>Open</h3>
-        <ul><li>The Homebrew formula still points at v0.3.2.</li></ul>
-      </article>
-
-      <article class="item">
-        <p class="title"><span class="status progress">in progress</span> Website / Move the blog to the new domain</p>
-        <p class="where">Pull request #12</p>
-        <p>An agent changed the base URL and added redirects from the old domain.</p>
-        <p class="state">Open pull request; waiting for the DNS change.</p>
-        <h3>Tried</h3>
-        <ul><li>Redirects in the page template → did not work: search engines need a 301 from the server.</li></ul>
-        <h3>Open</h3>
-        <ul><li>Point the DNS records at the new host, then merge.</li></ul>
-      </article>
-
-      <p class="note">Statuses: <span class="status shipped">shipped</span> <span class="status done">done</span>
-        <span class="status progress">in progress</span> <span class="status dropped">dropped</span>
-        <span class="status explored">explored</span>. Each item points to the tasks it came from, and every task has a full description
-        of the work, step by step, with times.</p>
+  <main class="wrap" id="main">
+    <section class="hero" aria-labelledby="headline">
+      <div>
+        <p class="eyebrow">
+          <svg width="24" height="22" viewBox="0 0 24 22" shape-rendering="crispEdges" aria-hidden="true">
+            <path fill="currentColor" d="M0 5h8v2h2v2h2V6h2V4h2V2h8v6h-2v2h-2v2h-6v2h-1v6h-3v-5H8v-2H4v-2H2V9H0z"/>
+            <path fill="#91b967" d="M2 7h5v2h2v2H5V9H2zM14 8h2V6h2V4h4v2h-2v2h-2v2h-4z"/>
+          </svg>
+          Open source CLI
+        </p>
+        <h1 id="headline">Your workday,<br><em>remembered.</em></h1>
+        <p class="lead">smithub turns your <a href="https://activitywatch.net/">ActivityWatch</a> data into a clear record of what you shipped, what you tried, and what’s still open.</p>
+        <div class="actions">
+          <a class="button primary" href="#start"><svg class="icon" aria-hidden="true"><use href="icons.svg#terminal"/></svg>Get started</a>
+          <a class="button" href="#example">View example <svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></a>
+        </div>
+      </div>
+      <img class="scene" src="workstation.svg" width="648" height="492" fetchpriority="high" alt="A ginger cat asleep on a vintage computer, beside a mug of coffee and a leafy plant.">
     </section>
 
-    <section>
-      <h2>How it works</h2>
-      <ol>
-        <li><strong>Atoms.</strong> One continuous focus on one window, tab or place inside an app, while you were present.</li>
-        <li><strong>Sessions.</strong> Presence without a break longer than 15 minutes (configurable).</li>
-        <li><strong>Tasks.</strong> A model groups the session's atoms into tasks and projects, from window titles, pages and what you dictated.</li>
-        <li><strong>Descriptions.</strong> For each task, a model writes what was done from everything recorded: your words verbatim and the screen text.</li>
-        <li><strong>Audit.</strong> For each project, a model lists everything that came out of the session, with a status and the facts.</li>
-      </ol>
-      <p>Run it on an export, on a day, or on a timer: <code>smithub sessions --finished</code> processes each session once it is over
-        and can hand the digest to any command, for example one that mails it to you.</p>
+    <section class="report" id="example" aria-labelledby="report-title">
+      <div class="report-top">
+        <div class="report-title">
+          <svg width="26" height="28" viewBox="0 0 26 28" shape-rendering="crispEdges" aria-hidden="true">
+            <path fill="currentColor" d="M3 1h16v2h2v2h2v2h2v20H3z"/>
+            <path fill="#fff4d2" d="M5 3h12v6h6v16H5z"/>
+            <path fill="#91ba77" d="M19 5h2v2h-2zM7 7h7v2H7zm0 5h14v2H7zm0 4h14v2H7zm0 4h9v2H7z"/>
+          </svg>
+          <h2 id="report-title">Session report</h2>
+          <span class="sample">Example</span>
+        </div>
+        <div class="report-tools" hidden>
+          <div class="switch" role="group" aria-label="Report view">
+            <button aria-pressed="true" data-format="preview"><svg class="icon" aria-hidden="true"><use href="icons.svg#list"/></svg>Preview</button>
+            <button aria-pressed="false" data-format="md">Markdown</button>
+            <button aria-pressed="false" data-format="jsonl">JSONL</button>
+          </div>
+          <a class="icon-button" id="download" aria-label="Download Markdown" title="Download Markdown"><svg class="icon" aria-hidden="true"><use href="icons.svg#download"/></svg></a>
+        </div>
+      </div>
+      <div id="preview">
+        <div class="meta">
+          <span><svg class="icon" aria-hidden="true"><use href="icons.svg#calendar"/></svg><time datetime="2026-12-07">Mon, Dec 7, 2026</time></span>
+          <span><svg class="icon" aria-hidden="true"><use href="icons.svg#clock"/></svg>09:00 – 11:30</span>
+          <span>2h 30m</span>
+          <span id="counts"></span>
+        </div>
+        <div id="timeline" role="group" aria-label="Focus periods. Select a period to open its task."></div>
+        <div class="ticks" aria-hidden="true"><span>09:00</span><span>09:30</span><span>10:00</span><span>10:30</span><span>11:00</span><span>11:30</span></div>
+        <div id="outcomes">
+          <p>In this fictional session, the export tool shipped, but the new documentation site is still waiting on DNS. Each outcome links back to the tasks behind it.</p>
+        </div>
+      </div>
+      <pre id="source" tabindex="0" hidden></pre>
+      <template id="outcome">
+        <details>
+          <summary>
+            <span class="status"><svg class="icon" aria-hidden="true"><use/></svg><span></span></span>
+            <strong></strong>
+            <span class="project"></span>
+            <span class="minutes"></span>
+            <svg class="icon chevron" aria-hidden="true"><use href="icons.svg#chevron"/></svg>
+          </summary>
+          <div class="evidence"><p></p><dl></dl><small></small></div>
+        </details>
+      </template>
     </section>
 
-    <section>
-      <h2>What it reads</h2>
-      <table>
-        <thead><tr><th>Source</th><th>Required</th><th>Gives</th></tr></thead>
-        <tbody>
-          <tr><td>Window watcher</td><td>yes</td><td>app, title and page of the focused window</td></tr>
-          <tr><td>AFK watcher</td><td>yes</td><td>when you were at the keyboard</td></tr>
-          <tr><td>Dictation</td><td>no</td><td>your own words: decisions and requirements</td></tr>
-          <tr><td>Screen text (OCR)</td><td>no</td><td>what was on screen, stitched into one document per window region</td></tr>
-          <tr><td>Calls and other presence</td><td>no</td><td>time you were there without typing</td></tr>
-        </tbody>
-      </table>
+    <section class="section" id="how" aria-labelledby="how-title">
+      <h2 id="how-title">How it works</h2>
+      <div class="steps">
+        <article>
+          <svg class="pixel" aria-hidden="true"><use href="icons.svg#windows"/></svg>
+          <h3>Find your focus</h3>
+          <p>One stretch of attention on a window or tab is an <b>atom</b>. smithub keeps the time you were present. A break longer than 15 minutes starts a new session by default.</p>
+        </article>
+        <article>
+          <svg class="pixel" aria-hidden="true"><use href="icons.svg#folder"/></svg>
+          <h3>Group related work</h3>
+          <p>Your model groups atoms into tasks across apps. It uses titles, pages and optional dictation. Recorded screen text only comes in when the model describes each task.</p>
+        </article>
+        <article>
+          <svg class="pixel" aria-hidden="true"><use href="icons.svg#notebook"/></svg>
+          <h3>Pick up where you left off</h3>
+          <p>Each project gets a list of outcomes, decisions and open questions. Read the session in Markdown or follow task IDs into the detailed logs. Both come in JSONL, too.</p>
+        </article>
+      </div>
     </section>
 
-    <section>
-      <h2>Privacy</h2>
-      <p>Everything stays on your machine except the model calls. Before anything is sent,
-        <a href="https://github.com/gitleaks/gitleaks">gitleaks</a> scans titles, pages, dictations and screen text, and every secret it finds
-        is cut out; URLs lose their credentials, query and fragment. If the scan fails, smithub stops instead of sending unscanned text.
-        Use a model provider you trust with this data, or a local model behind any OpenAI-compatible server.</p>
+    <section class="section split" id="start" aria-labelledby="start-title">
+      <div>
+        <h2 id="start-title">Get started</h2>
+        <p>Run smithub on a Mac with <a href="https://activitywatch.net/downloads/">ActivityWatch</a> and <a href="https://github.com/gitleaks/gitleaks#installing">Gitleaks</a> installed. Use the window and AFK watchers from one machine.</p>
+        <p>Before running a report, sign in to <a href="https://github.com/can1357/oh-my-pi">omp</a> or <a href="https://github.com/sm-th/smithub#configure">configure a model</a> with an OpenAI-compatible endpoint. Check <a href="#privacy">what gets sent</a> first.</p>
+        <a class="text-link" href="https://github.com/sm-th/smithub/blob/main/docs/vm.md">Automate with a Lima VM <svg class="icon" aria-hidden="true"><use href="icons.svg#external"/></svg></a>
+      </div>
+      <div class="terminal">
+        <div class="terminal-bar">
+          <div role="group" aria-label="Installation method" class="methods" hidden>
+            <button data-method="python" aria-pressed="true">Python 3.9+</button>
+            <button data-method="nix" aria-pressed="false">Nix</button>
+          </div>
+          <span>Shell</span>
+        </div>
+        <div class="command">
+          <strong>01 &nbsp; Install from source</strong>
+          <button class="copy" aria-label="Copy setup commands" hidden><svg class="icon" aria-hidden="true"><use href="icons.svg#copy"/></svg><span>Copy</span></button>
+          <pre><code id="setup">git clone https://github.com/sm-th/smithub.git
+cd smithub
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install .</code></pre>
+        </div>
+        <div class="command">
+          <strong>02 &nbsp; Run a report</strong>
+          <button class="copy" aria-label="Copy report command" hidden><svg class="icon" aria-hidden="true"><use href="icons.svg#copy"/></svg><span>Copy</span></button>
+          <div class="modes" role="group" aria-label="Report source" hidden>
+            <button data-mode="today" aria-pressed="true">Today</button>
+            <button data-mode="file" aria-pressed="false">Export</button>
+            <button data-mode="timer" aria-pressed="false">Timer</button>
+          </div>
+          <pre><code id="run">smithub sessions --day "$(date +%Y-%m-%d)"</code></pre>
+          <p id="hint" aria-live="polite">Read today’s sessions from the running ActivityWatch server. Reports go to out/ by default.</p>
+        </div>
+      </div>
     </section>
 
-    <section>
-      <h2>Run it</h2>
-<pre><code>pip install .
-mkdir -p ~/.config/smithub &amp;&amp; cp config.example.json ~/.config/smithub/config.json
-smithub atoms --file export.json.gz      # what had your focus
-smithub sessions --file export.json.gz   # the audit of every session</code></pre>
-      <p>Configure the buckets you record, the language the model writes in, notes about your own tools, and the model:
-        the <code>omp</code> command line or any OpenAI-compatible API.</p>
+    <section class="section split" id="privacy" aria-labelledby="privacy-title">
+      <div>
+        <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="icons.svg#lock"/></svg>Privacy</p>
+        <h2 id="privacy-title">What leaves<br>your machine?</h2>
+        <p>This page uses a fictional session. It can’t read your ActivityWatch history. The CLI runs on your machine and sends selected data to the model you choose.</p>
+      </div>
+      <div class="questions">
+        <details>
+          <summary>What does the model see?<svg class="icon chevron" aria-hidden="true"><use href="icons.svg#chevron"/></svg></summary>
+          <p>App names, times, window titles and page URLs, plus dictation and screen text if you configure those sources. URL fields lose credentials, queries and fragments. That doesn’t remove personal information from titles, paths or recorded text.</p>
+        </details>
+        <details>
+          <summary>How are secrets handled?<svg class="icon chevron" aria-hidden="true"><use href="icons.svg#chevron"/></svg></summary>
+          <p>By default, Gitleaks scans input before model calls. Matches become <code>[secret]</code>. A failed scan stops processing. A secret scan is not anonymization: names, messages and other private details may remain.</p>
+        </details>
+        <details>
+          <summary>Can I use a local model?<svg class="icon chevron" aria-hidden="true"><use href="icons.svg#chevron"/></svg></summary>
+          <p>Yes. Set <code>llm.backend</code> to <code>openai</code> and point <code>llm.base_url</code> at your own OpenAI-compatible server. Set both model names and check that the server doesn’t forward requests elsewhere. See the <a href="https://github.com/sm-th/smithub#configure">configuration guide</a>.</p>
+        </details>
+        <details>
+          <summary>Where are my reports stored?<svg class="icon chevron" aria-hidden="true"><use href="icons.svg#chevron"/></svg></summary>
+          <p>Reports, task descriptions and the model cache live in <code>out_dir</code> (default <code>out/</code>). Keep this folder private. If you set <code>on_session</code>, your command also receives the path to each new Markdown digest.</p>
+        </details>
+      </div>
     </section>
   </main>
 
   <footer>
-    <p><a href="https://github.com/sm-th/smithub">Source on GitHub</a> · by <a href="https://andysmith.ai">Andy Smith</a></p>
+    <div class="wrap">
+      <a class="brand" href="#top"><img src="mark.svg" width="30" height="30" alt="">smithub</a>
+      <a href="https://github.com/sm-th/smithub/blob/main/LICENSE">Apache-2.0</a>
+      <a href="https://github.com/sm-th/smithub#readme">Documentation</a>
+      <a href="https://github.com/sm-th/smithub">GitHub</a>
+      <a href="#top">Back to top <svg class="icon up" aria-hidden="true"><use href="icons.svg#down"/></svg></a>
+    </div>
   </footer>
 </body>
 </html>

@@ -152,6 +152,16 @@ Each item in the audit points to the ids of the tasks it came from.
 python3 -m unittest discover -s tests -t .
 ```
 
+## Website
+
+The English site is static. Publish only `site/public`, never the repository root or a session export.
+The example report uses fictional data. No Python installation or site build is required.
+
+- **Cloudflare Workers Builds:** use the repository root, leave the build command empty and keep
+  `npx wrangler deploy`. `wrangler.jsonc` points to the static files and enables the custom 404 page.
+- **Cloudflare Pages (Git integration):** set the root directory to `site`, the build command to
+  `exit 0` and the output directory to `public`. Pages handles deployment without a Wrangler command.
+
 ## License
 
 [Apache-2.0](LICENSE)
