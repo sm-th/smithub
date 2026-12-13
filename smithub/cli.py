@@ -2,6 +2,7 @@
 
 import argparse
 import fcntl
+import json
 import shlex
 import subprocess
 import sys
@@ -157,6 +158,31 @@ def sessions_command(args, config):
         log("another smithub sessions run is in progress; nothing to do")
         return
     now = time_.time()
+    if not args.finished:
+        audit(args, config, out, model, now)
+        return
+    # On a timer, a run that fails (no model, a model error, the network) would redo all its work
+    # a minute later. Wait instead: 1, 2, 4… minutes after each failure, at most retry_max_minutes.
+    retry = out / f"retry-{model}.json"
+    state = json.loads(retry.read_text()) if retry.exists() else {"attempts": 0, "next_try": 0}
+    if now < state["next_try"]:
+        log(f"after {state['attempts']} failed runs, waiting until {A.clock(state['next_try'])} "
+            f"(last error: {state.get('error')}); delete {retry} to try now")
+        return
+    try:
+        audit(args, config, out, model, now)
+    except Exception as error:
+        attempts = state["attempts"] + 1
+        delay = min(60 * 2 ** (attempts - 1), config["retry_max_minutes"] * 60)
+        retry.write_text(json.dumps({"attempts": attempts, "next_try": now + delay,
+                                     "error": f"{type(error).__name__}: {error}"[:500]}))
+        raise
+    if retry.exists():
+        retry.unlink()
+
+
+def audit(args, config, out, model, now):
+    """Find the sessions, describe them with the model, write the streams, hand over digests."""
     break_seconds = config["session_break_minutes"] * 60
     if args.finished:
         since = finished_since(config, model, now)

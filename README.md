@@ -117,7 +117,10 @@ smithub sessions --finished                   # sessions that have ended since t
 Run `smithub sessions --finished` every minute or so (cron, a systemd timer, launchd). Each run reads
 ActivityWatch from where the last processed session ended (the first run reads `first_lookback_hours` back
 and skips a session that was already going then) and processes the sessions that are over: no presence for
-`session_break_minutes`. A run that starts while another is still working exits at once.
+`session_break_minutes`. A run that starts while another is still working exits at once. After a run fails
+(no model configured, a model error, the network), the next runs wait 1, 2, 4… minutes, at most
+`retry_max_minutes`, instead of redoing the work every minute; the wait and the last error are in
+`out_dir/retry-<model>.json`, and deleting it retries at once.
 
 For this to run by itself, with a Mac pushing its ActivityWatch data into a NixOS VM every minute,
 see [Run smithub in a Lima VM](docs/vm.md).
