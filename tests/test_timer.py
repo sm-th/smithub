@@ -1,3 +1,4 @@
+import argparse
 import http.server
 import json
 import tempfile
@@ -5,7 +6,9 @@ import threading
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
+from unittest import mock
 
+from smithub import cli
 from smithub import config as C
 from smithub.cli import ended_sessions
 from smithub.llm import openai_compatible
@@ -88,6 +91,28 @@ class OpenAICompatibleTest(unittest.TestCase):
         self.assertEqual(Recorder.seen["headers"].get("X-Mesh-Authentication"), "Bearer s3cret")
         self.assertNotIn("Authorization", Recorder.seen["headers"])
         self.assertNotIn("reasoning_effort", Recorder.seen["body"])
+
+
+class BackoffTest(unittest.TestCase):
+    def test_failed_runs_wait_longer_each_time_and_a_success_clears_the_wait(self):
+        config = C.merged(C.DEFAULTS, {"out_dir": tempfile.mkdtemp()})
+        args = argparse.Namespace(finished=True, model=None)
+        clock, runs, fail = [T0], [], [True]
+
+        def audit(*_):
+            runs.append(clock[0] - T0)
+            if fail[0]:
+                raise RuntimeError("no model")
+
+        with mock.patch.object(cli, "audit", audit), mock.patch.object(cli.time_, "time", lambda: clock[0]):
+            for at, failing in ((0, True), (30, True), (60, True), (120, True), (180, False), (181, False)):
+                clock[0], fail[0] = T0 + at, failing
+                try:
+                    cli.sessions_command(args, config)
+                except RuntimeError:
+                    pass
+        # 0 fails, waits 1 min; 60 fails, waits 2 min; 180 succeeds; 181 runs at once.
+        self.assertEqual(runs, [0, 60, 180, 181])
 
 
 if __name__ == "__main__":

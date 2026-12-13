@@ -81,6 +81,8 @@ DEFAULTS = {
     # `sessions --finished` on its first run reads this many hours back; later runs start where
     # the last processed session ended.
     "first_lookback_hours": 24,
+    # After a failed `sessions --finished` run, the next ones wait 1, 2, 4… minutes, at most this.
+    "retry_max_minutes": 60,
     # Command run for every newly processed session, with the path of that session's Markdown
     # digest as its last argument, e.g. to mail it. A failed run is retried on the next run.
     "on_session": None,
