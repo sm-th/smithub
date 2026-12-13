@@ -72,7 +72,7 @@ Python 3.9 or newer, standard library only. gitleaks must be installed for the s
 pip install .
 ```
 
-or run it from the source folder with `python3 -m smithub`.
+or run it from the source folder with `python3 -m smithub`. With Nix: `nix run github:sm-th/smithub -- --help`.
 
 ## Configure
 
@@ -118,6 +118,9 @@ Run `smithub sessions --finished` every minute or so (cron, a systemd timer, lau
 ActivityWatch from where the last processed session ended (the first run reads `first_lookback_hours` back
 and skips a session that was already going then) and processes the sessions that are over: no presence for
 `session_break_minutes`. A run that starts while another is still working exits at once.
+
+For this to run by itself, with a Mac pushing its ActivityWatch data into a NixOS VM every minute,
+see [Run smithub in a Lima VM](docs/vm.md).
 
 With `on_session` set, each newly processed session's digest is written to `out_dir/digests-<model>/` and the
 command is run with its path as the last argument:
