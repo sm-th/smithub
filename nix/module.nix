@@ -1,7 +1,7 @@
 # services.smithub: `smithub sessions --finished` on a timer, reading a running ActivityWatch.
 #
-# In a Lima VM (nixosModules.lima-vm) that is the ActivityWatch of the Mac the VM runs on, reached
-# through host.lima.internal: one copy of the data, nothing synced.
+# In a Lima VM (nixosModules.lima-vm) that is the ActivityWatch of the Mac the VM runs on, forwarded
+# to the VM's 127.0.0.1:5600: one copy of the data, nothing synced.
 self:
 { config, lib, pkgs, ... }:
 
