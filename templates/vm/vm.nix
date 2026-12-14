@@ -6,15 +6,12 @@
 
   services.smithub = {
     enable = true;
-    # The VM's login user (lima/smithub.yaml names it "lima"): the laptop copies the sync folder in
-    # over SSH as this user.
+    # The VM's login user (lima/smithub.yaml names it "lima").
     user = "lima";
     createUser = false;
 
     settings = {
-      # Change: the buckets you record. Names are without the "_<hostname>" suffix; buckets
-      # imported by aw-sync are named "<bucket>_<host>-synced-from-<host>", and smithub finds the
-      # host by itself when the data comes from one machine.
+      # Change: the buckets you record, without the "_<hostname>" suffix.
       sources = {
         dictation = null;
         screen = null;

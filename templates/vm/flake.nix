@@ -1,7 +1,6 @@
 {
-  # Your smithub VM. Edit vm.nix, then:
-  #   nix run .#up     create or update the Lima VM "smithub" from this directory
-  #   nix run .#push   push this Mac's ActivityWatch data into it every minute (-- --remove stops)
+  # Your smithub VM. Edit vm.nix, then `nix run .#up` creates or updates the Lima VM "smithub"
+  # from this directory. smithub in it reads the ActivityWatch of this Mac.
   inputs = {
     smithub.url = "github:sm-th/smithub";
     nixpkgs.follows = "smithub/nixpkgs";

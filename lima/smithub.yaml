@@ -8,17 +8,17 @@ images:
     arch: "x86_64"
     digest: "sha512:cdf15475c6f799d3a355da50147fa81316e43e159b1b2e76eb21046f9fe8499770840ef876daaf85a2f5eb3a73445c4fa87d0337533fdf6f116d80c40806fbc9"
 
-# The login user; nix/example.nix runs smithub as this user.
+# The login user; templates/vm/vm.nix runs smithub as this user.
 user:
   name: lima
 
-# No folders of the host are shared: the VM holds what you recorded, and the host pushes data in,
-# never the other way round.
+# No folders of the host are shared. Services listening on the host, ActivityWatch among them, are
+# reachable from the VM as host.lima.internal; smithub reads ActivityWatch that way.
 mounts: []
 
 cpus: 4
-memory: 8GiB
-disk: 50GiB
+memory: 4GiB
+disk: 20GiB
 
 portForwards:
   # nixos-lima: keep Lima's port forwarding off the host's DHCP traffic
