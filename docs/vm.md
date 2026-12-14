@@ -6,8 +6,12 @@ in the VM rather than on the Mac.
 
 ```text
 Mac: ActivityWatch on 127.0.0.1:5600
-VM:  smithub ─ http://host.lima.internal:5600 ─ out/, on_session
+VM:  smithub ─ 127.0.0.1:5600 ─ forwarded to host.lima.internal:5600 ─ the Mac's ActivityWatch
 ```
+
+ActivityWatch accepts only requests addressed to localhost (its guard against DNS rebinding), so the
+VM forwards its own 127.0.0.1:5600 to the Mac at the TCP level instead of calling
+`host.lima.internal` directly.
 
 Pieces in this repository:
 
@@ -58,7 +62,7 @@ The VM must see the Mac's ActivityWatch, not one of its own. The `device_id` her
 one `curl -s localhost:5600/api/0/info` shows on the Mac:
 
 ```sh
-limactl shell smithub -- curl -s http://host.lima.internal:5600/api/0/info
+limactl shell smithub -- curl -s localhost:5600/api/0/info
 limactl shell smithub -- systemctl status smithub.timer --no-pager
 limactl shell smithub -- journalctl -u smithub -n 50 --no-pager
 limactl shell smithub -- ls /var/lib/smithub/out

@@ -35,7 +35,24 @@
 
   environment.systemPackages = [ pkgs.gitMinimal ];
 
-  # The ActivityWatch of the Mac this VM runs on: Lima forwards host.lima.internal to the host.
-  services.smithub.activitywatchUrl = lib.mkDefault "http://host.lima.internal:5600/api/0";
+  # The ActivityWatch of the Mac this VM runs on, on 127.0.0.1:5600 here as it is there. Lima
+  # reaches the host as host.lima.internal, but ActivityWatch refuses requests whose Host header is
+  # not localhost (its guard against DNS rebinding), so connections are forwarded at the TCP level
+  # and clients keep sending Host: 127.0.0.1:5600. smithub's default URL then points at the Mac.
+  systemd.sockets.activitywatch-host = {
+    wantedBy = [ "sockets.target" ];
+    listenStreams = [ "127.0.0.1:5600" ];
+  };
+  systemd.services.activitywatch-host = {
+    description = "Forward 127.0.0.1:5600 to ActivityWatch on the Lima host";
+    requires = [ "activitywatch-host.socket" ];
+    after = [ "activitywatch-host.socket" "network-online.target" ];
+    wants = [ "network-online.target" ];
+    serviceConfig = {
+      ExecStart = "${pkgs.systemd}/lib/systemd/systemd-socket-proxyd host.lima.internal:5600";
+      DynamicUser = true;
+    };
+  };
+
   system.stateVersion = "26.05";
 }

@@ -13,7 +13,7 @@ user:
   name: lima
 
 # No folders of the host are shared. Services listening on the host, ActivityWatch among them, are
-# reachable from the VM as host.lima.internal; smithub reads ActivityWatch that way.
+# reachable from the VM as host.lima.internal; nix/lima-vm.nix forwards ActivityWatch to 127.0.0.1.
 mounts: []
 
 cpus: 4
