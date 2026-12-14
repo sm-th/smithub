@@ -1,9 +1,7 @@
-# services.smithub: an ActivityWatch replica that another machine fills through aw-sync, and
-# `smithub sessions --finished` on a timer over it.
+# services.smithub: `smithub sessions --finished` on a timer, reading a running ActivityWatch.
 #
-# The recording machine runs `aw-sync sync` and copies its sync folder into <dataDir>/sync (see
-# scripts/push-activity.sh). Here, every `interval`, aw-sync imports that folder into the replica
-# and smithub audits the sessions that have ended since the last run.
+# In a Lima VM (nixosModules.lima-vm) that is the ActivityWatch of the Mac the VM runs on, reached
+# through host.lima.internal: one copy of the data, nothing synced.
 self:
 { config, lib, pkgs, ... }:
 
@@ -12,19 +10,14 @@ let
   system = pkgs.stdenv.hostPlatform.system;
   json = pkgs.formats.json { };
   configFile = json.generate "smithub.json" (lib.recursiveUpdate {
-    activitywatch_url = "http://127.0.0.1:${toString cfg.port}/api/0";
+    activitywatch_url = cfg.activitywatchUrl;
     out_dir = "${cfg.dataDir}/out";
     gitleaks = lib.getExe pkgs.gitleaks;
   } cfg.settings);
-  run = pkgs.writeShellScript "smithub-run" ''
-    aw-sync --port ${toString cfg.port} --sync-dir ${cfg.dataDir}/sync sync \
-      || echo "aw-sync failed; auditing the data imported before" >&2
-    exec smithub --config ${configFile} sessions --finished
-  '';
 in
 {
   options.services.smithub = {
-    enable = lib.mkEnableOption "smithub over an ActivityWatch replica fed by aw-sync";
+    enable = lib.mkEnableOption "smithub on a timer over a running ActivityWatch";
 
     package = lib.mkOption {
       type = lib.types.package;
@@ -32,19 +25,19 @@ in
       description = "The smithub package.";
     };
 
-    activitywatch = lib.mkOption {
-      type = lib.types.package;
-      default = self.packages.${system}.aw-server-rust;
-      description = "aw-server-rust with aw-sync, 0.14 or newer to read the folder layout of `aw-sync sync`.";
+    activitywatchUrl = lib.mkOption {
+      type = lib.types.str;
+      default = "http://127.0.0.1:5600/api/0";
+      description = ''
+        The ActivityWatch API to read. Its API has no authentication: whoever reaches it can also
+        change and delete events, so run nothing here that you would not give that access.
+      '';
     };
 
     user = lib.mkOption {
       type = lib.types.str;
       default = "smithub";
-      description = ''
-        Account that runs the services and owns dataDir. The recording machine copies its sync
-        folder into dataDir/sync as this account.
-      '';
+      description = "Account that runs smithub and owns dataDir.";
     };
 
     createUser = lib.mkOption {
@@ -56,13 +49,7 @@ in
     dataDir = lib.mkOption {
       type = lib.types.path;
       default = "/var/lib/smithub";
-      description = "Holds sync/ (copied in by the recording machine), activitywatch/ (the replica) and out/ (smithub's results).";
-    };
-
-    port = lib.mkOption {
-      type = lib.types.port;
-      default = 5600;
-      description = "Port of the replica, on 127.0.0.1 only.";
+      description = "Holds out/ (smithub's results), and files the configuration points to, like an API key.";
     };
 
     interval = lib.mkOption {
@@ -97,35 +84,19 @@ in
     };
     users.groups = lib.mkIf cfg.createUser { ${cfg.user} = { }; };
 
-    systemd.tmpfiles.settings."10-smithub" = lib.genAttrs
-      [ cfg.dataDir "${cfg.dataDir}/sync" "${cfg.dataDir}/activitywatch" "${cfg.dataDir}/out" ]
+    systemd.tmpfiles.settings."10-smithub" = lib.genAttrs [ cfg.dataDir "${cfg.dataDir}/out" ]
       (_: { d = { user = cfg.user; mode = "0700"; }; });
 
-    systemd.services.smithub-activitywatch = {
-      description = "ActivityWatch replica for smithub";
-      wantedBy = [ "multi-user.target" ];
-      after = [ "network.target" ];
-      environment.HOME = cfg.dataDir;
-      serviceConfig = {
-        User = cfg.user;
-        ExecStart = "${lib.getExe' cfg.activitywatch "aw-server"} --host 127.0.0.1 --port ${toString cfg.port}"
-          + " --dbpath ${cfg.dataDir}/activitywatch/sqlite.db";
-        Restart = "always";
-        RestartSec = 5;
-      };
-    };
-
     systemd.services.smithub = {
-      description = "Import synced activity and audit the sessions that have ended";
-      requires = [ "smithub-activitywatch.service" ];
-      after = [ "smithub-activitywatch.service" "network-online.target" ];
+      description = "Audit the work sessions that have ended";
+      after = [ "network-online.target" ];
       wants = [ "network-online.target" ];
       environment.HOME = cfg.dataDir;
-      path = [ cfg.package cfg.activitywatch ] ++ cfg.path;
+      path = [ cfg.package ] ++ cfg.path;
       serviceConfig = {
         Type = "oneshot";
         User = cfg.user;
-        ExecStart = run;
+        ExecStart = "${lib.getExe cfg.package} --config ${configFile} sessions --finished";
       };
     };
 

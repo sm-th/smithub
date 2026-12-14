@@ -33,6 +33,9 @@
     options = [ "noatime" "nodiratime" "discard" ];
   };
 
-  environment.systemPackages = [ pkgs.gitMinimal pkgs.rsync ];
+  environment.systemPackages = [ pkgs.gitMinimal ];
+
+  # The ActivityWatch of the Mac this VM runs on: Lima forwards host.lima.internal to the host.
+  services.smithub.activitywatchUrl = lib.mkDefault "http://host.lima.internal:5600/api/0";
   system.stateVersion = "26.05";
 }

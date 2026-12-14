@@ -122,8 +122,8 @@ and skips a session that was already going then) and processes the sessions that
 `retry_max_minutes`, instead of redoing the work every minute; the wait and the last error are in
 `out_dir/retry-<model>.json`, and deleting it retries at once.
 
-For this to run by itself, with a Mac pushing its ActivityWatch data into a NixOS VM every minute,
-see [Run smithub in a Lima VM](docs/vm.md).
+To run it in a NixOS VM on your Mac that reads the Mac's ActivityWatch, see
+[Run smithub in a Lima VM](docs/vm.md).
 
 With `on_session` set, each newly processed session's digest is written to `out_dir/digests-<model>/` and the
 command is run with its path as the last argument:
